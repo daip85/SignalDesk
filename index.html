@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SignalDesk by Daipaayan: a practical prompt-first AI workday control tower for email, calendar, meeting notes, and internal chat.">
+  <meta name="author" content="Daipaayan">
+  <meta property="og:title" content="SignalDesk by Daipaayan">
+  <meta property="og:description" content="A prompt-first guide to using AI for meeting prep, follow-ups, blocker checks, and action audits across email, calendar, meeting notes, and internal chat.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b1220">
+  <title>SignalDesk by Daipaayan | AI Workday Control Tower</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --ink: #0b1220;
+      --ink-2: #1f2937;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.10);
+      --line-2: rgba(255, 255, 255, 0.18);
+      --brand: #2563eb;
+      --brand-2: #06b6d4;
+      --brand-3: #10b981;
+      --accent: #7c3aed;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --good: #059669;
+      --dark: #0b1220;
+      --dark-2: #101827;
+      --white: #ffffff;
+      --shadow-sm: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow-md: 0 18px 50px rgba(15, 23, 42, 0.13);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --wide: 1600px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 14.25px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    ::selection { background: rgba(37, 99, 235, 0.18); }
+
+    .skip-link {
+      position: absolute;
+      top: 10px;
+      left: -999px;
+      z-index: 9999;
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+    }
+    .skip-link:focus { left: 12px; }
+
+    .shell {
+      width: min(var(--wide), calc(100vw - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      min-width: max-content;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 0.9rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-text span {
+      display: block;
+      margin-top: -2px;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .navlinks {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .navlinks::-webkit-scrollbar { display: none; }
+    .navlinks a {
+      text-decoration: none;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 9px;
+    }
+    .navlinks a:hover { color: var(--ink); background: rgba(37, 99, 235, 0.08); }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.24), transparent 25rem),
+        radial-gradient(circle at 82% 0%, rgba(6, 182, 212, 0.18), transparent 30rem),
+        linear-gradient(135deg, #07111f 0%, #0b1220 48%, #101827 100%);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .hero:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95), rgba(0,0,0,0.35));
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 0.98fr) minmax(420px, 0.86fr);
+      gap: clamp(28px, 4vw, 70px);
+      align-items: center;
+      padding: clamp(40px, 6vw, 72px) 0 clamp(30px, 4vw, 54px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: rgba(255,255,255,0.82);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--line-2);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 15ch;
+      font-size: clamp(2.25rem, 5.2vw, 5.05rem);
+      line-height: 0.92;
+      letter-spacing: -0.068em;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #ffffff, #dbeafe 38%, #67e8f9 68%, #bbf7d0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lede {
+      max-width: 70ch;
+      margin: 18px 0 0;
+      color: rgba(255,255,255,0.75);
+      font-size: clamp(0.95rem, 1.35vw, 1.08rem);
+    }
+
+    .micro-proof {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 740px;
+    }
+    .proof-item {
+      border: 1px solid var(--line-2);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: rgba(255,255,255,0.06);
+    }
+    .proof-item b { display: block; font-size: 0.95rem; }
+    .proof-item span { display: block; color: rgba(255,255,255,0.63); font-size: 0.78rem; margin-top: 2px; }
+
+    .byline {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      color: rgba(255,255,255,0.72);
+      font-size: 0.88rem;
+    }
+    .byline a {
+      color: var(--white);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.35);
+    }
+
+    .quick-prompt {
+      border-radius: 24px;
+      border: 1px solid var(--line-2);
+      background: rgba(255,255,255,0.08);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.28);
+      overflow: hidden;
+    }
+    .prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line-2);
+      background: rgba(255,255,255,0.07);
+    }
+    .prompt-head h2, .prompt-head h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+    .prompt-head p {
+      margin: 3px 0 0;
+      color: rgba(255,255,255,0.58);
+      font-size: 0.77rem;
+    }
+
+    .copy-btn, .ghost-btn, .primary-btn {
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 750;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      padding: 8px 11px;
+      color: #07111f;
+      background: #ffffff;
+      font-size: 0.78rem;
+    }
+    .copy-btn:hover, .primary-btn:hover, .ghost-btn:hover { transform: translateY(-1px); }
+    .copy-btn:active, .primary-btn:active, .ghost-btn:active { transform: translateY(0); }
+
+    pre {
+      margin: 0;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      line-height: 1.55;
+      scrollbar-color: rgba(255,255,255,0.25) transparent;
+    }
+    code { font-family: var(--mono); }
+    .quick-prompt pre {
+      max-height: 440px;
+      padding: 18px;
+      color: rgba(255,255,255,0.86);
+      background: rgba(0,0,0,0.28);
+    }
+    .quick-prompt code { white-space: pre-wrap; }
+
+    .hero-actions {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .primary-btn, .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      text-decoration: none;
+      font-size: 0.84rem;
+    }
+    .primary-btn {
+      color: #07111f;
+      background: var(--white);
+      box-shadow: 0 16px 35px rgba(255,255,255,0.12);
+    }
+    .ghost-btn {
+      color: var(--white);
+      border: 1px solid var(--line-2);
+      background: rgba(255,255,255,0.08);
+    }
+
+    section {
+      scroll-margin-top: 82px;
+      padding: clamp(34px, 5vw, 66px) 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+    section.white { background: var(--surface); }
+    section.soft { background: #f8fafc; }
+    section.dark-section {
+      color: var(--white);
+      background: linear-gradient(135deg, #0b1220, #111827 58%, #172554);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(300px, 0.72fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .section-kicker {
+      margin: 0 0 8px;
+      color: var(--brand);
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .dark-section .section-kicker { color: #67e8f9; }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3vw, 2.4rem);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .dark-section .section-head p { color: rgba(255,255,255,0.68); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+    .card.flat { box-shadow: none; }
+    .dark-section .card {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.14);
+      box-shadow: none;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      letter-spacing: -0.025em;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .dark-section .card p { color: rgba(255,255,255,0.66); }
+    .card .num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin-bottom: 12px;
+      border-radius: 9px;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      font-weight: 850;
+      font-size: 0.78rem;
+    }
+
+    .mini {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .prompt-card {
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #0b1220;
+      box-shadow: var(--shadow-sm);
+    }
+    .prompt-card .prompt-head {
+      background: rgba(255,255,255,0.05);
+      border-bottom-color: rgba(255,255,255,0.10);
+      color: var(--white);
+    }
+    .prompt-card .prompt-head p { color: rgba(255,255,255,0.58); }
+    .prompt-card pre {
+      max-height: 440px;
+      padding: 18px;
+      color: rgba(255,255,255,0.84);
+      background: rgba(0,0,0,0.18);
+    }
+    .prompt-card code { white-space: pre-wrap; }
+
+    .setup-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .steps li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .steps b {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--brand);
+      font-size: 0.78rem;
+    }
+    .steps span { padding-top: 3px; }
+    .steps small { display: block; color: var(--muted); margin-top: 2px; }
+
+    .infographic {
+      display: grid;
+      grid-template-columns: 0.92fr 1.18fr 0.92fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .flow-column {
+      display: grid;
+      gap: 10px;
+    }
+    .flow-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 56px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 8px 20px rgba(15,23,42,0.05);
+    }
+    .flow-pill span:first-child {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .flow-pill strong { font-size: 0.9rem; }
+    .flow-pill em {
+      display: block;
+      color: var(--muted);
+      font-style: normal;
+      font-size: 0.74rem;
+      margin-top: 1px;
+    }
+    .brain {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      border-radius: 26px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 15%, rgba(6,182,212,0.24), transparent 18rem),
+        radial-gradient(circle at 72% 84%, rgba(16,185,129,0.20), transparent 15rem),
+        linear-gradient(135deg, #0b1220, #172554);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.13);
+      box-shadow: var(--shadow-md);
+    }
+    .brain:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      opacity: 0.38;
+    }
+    .brain-inner {
+      position: relative;
+      width: min(82%, 430px);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(10px);
+    }
+    .brain-icon {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      background: linear-gradient(135deg, rgba(37,99,235,0.95), rgba(6,182,212,0.95));
+      box-shadow: 0 20px 50px rgba(6,182,212,0.23);
+    }
+    .brain h3 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.045em;
+    }
+    .brain p {
+      margin: 8px 0 0;
+      color: rgba(255,255,255,0.68);
+    }
+    .signal-strip {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .signal-strip span {
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 5px 8px;
+      color: rgba(255,255,255,0.82);
+      font-size: 0.72rem;
+      background: rgba(255,255,255,0.06);
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .matrix .good { border-top: 3px solid var(--good); }
+    .matrix .bad { border-top: 3px solid var(--danger); }
+    .matrix ul, .compact-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+    .matrix li, .compact-list li { margin: 6px 0; color: var(--ink-2); }
+    .dark-section .compact-list li { color: rgba(255,255,255,0.73); }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .compare-table th, .compare-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+    .compare-table th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+    .compare-table tr:last-child td { border-bottom: 0; }
+    .compare-table td:first-child { font-weight: 750; color: var(--ink); }
+
+    .warning {
+      border-radius: 22px;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(255,255,255,0.86));
+      padding: 20px;
+    }
+    .warning h3 { margin: 0 0 8px; font-size: 1.12rem; }
+    .warning p { margin: 0; color: var(--ink-2); }
+
+    .callout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .callout .icon {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--surface-2);
+    }
+    .callout h3 { margin: 0 0 3px; font-size: 0.98rem; }
+    .callout p { margin: 0; color: var(--muted); }
+
+    .footer {
+      padding: 26px 0;
+      background: #07111f;
+      color: rgba(255,255,255,0.72);
+      font-size: 0.84rem;
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .footer a { color: var(--white); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.25); }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+      padding: 10px 13px;
+      border-radius: 999px;
+      color: var(--white);
+      background: #111827;
+      box-shadow: var(--shadow-md);
+      font-weight: 750;
+      font-size: 0.84rem;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .hero-grid, .section-head, .infographic, .setup-tabs { grid-template-columns: 1fr; }
+      .hero-grid { padding-top: 40px; }
+      .brain { min-height: 320px; }
+      .prompt-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      body { font-size: 14px; }
+      .shell { width: min(100%, calc(100vw - 24px)); }
+      .nav { min-height: 56px; align-items: center; }
+      .brand-text span { display: none; }
+      .navlinks { max-width: 56vw; }
+      .hero-grid { grid-template-columns: 1fr; gap: 22px; }
+      h1 { font-size: clamp(2.15rem, 13vw, 3.6rem); }
+      .hero-lede { font-size: 0.98rem; }
+      .micro-proof { grid-template-columns: 1fr; }
+      .prompt-grid, .grid-3, .grid-2, .grid-4, .matrix { grid-template-columns: 1fr; }
+      .quick-prompt pre, .prompt-card pre { max-height: none; font-size: 0.72rem; }
+      .prompt-head { align-items: flex-start; }
+      .compare-table { display: block; overflow-x: auto; }
+      .compare-table table { min-width: 680px; }
+      section { padding: 34px 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar" aria-label="Primary navigation">
+    <div class="shell nav">
+      <a class="brand" href="#top" aria-label="SignalDesk home">
+        <span class="mark">SD</span>
+        <span class="brand-text">
+          <strong>SignalDesk</strong>
+          <span>AI Workday Control Tower by Daipaayan</span>
+        </span>
+      </a>
+      <nav class="navlinks" aria-label="Quick links">
+        <a href="#prompt-now">Prompt</a>
+        <a href="#how">How it works</a>
+        <a href="#setup">Setup</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#library">Library</a>
+        <a href="#tradeoffs">Trade-offs</a>
+        <a href="#warnings">Warnings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="shell hero-grid">
+        <div>
+          <div class="eyebrow">Prompt-first playbook · email · calendar · notes · chat</div>
+          <h1><span class="gradient-text">Your day is not busy. It is scattered.</span></h1>
+          <p class="hero-lede">Use an AI assistant to turn scattered work signals into meeting prep, follow-up drafts, action audits, and blocker alerts before things slip.</p>
+          <div class="micro-proof" aria-label="Key outcomes">
+            <div class="proof-item"><b>Before meetings</b><span>Know what happened last time.</span></div>
+            <div class="proof-item"><b>During the day</b><span>Catch issues before they grow.</span></div>
+            <div class="proof-item"><b>Before logging off</b><span>Find what you forgot to close.</span></div>
+          </div>
+          <div class="byline">
+            <span>Created by <strong>Daipaayan</strong></span>
+            <span>·</span>
+            <a href="https://www.linkedin.com/in/daipayanl/" target="_blank" rel="noopener">LinkedIn profile</a>
+            <span>·</span>
+            <span>Personal research playbook</span>
+          </div>
+          <div class="hero-actions">
+            <a class="primary-btn" href="#prompt-now">Copy starter prompt</a>
+            <a class="ghost-btn" href="#setup">Setup guide</a>
+          </div>
+        </div>
+
+        <aside class="quick-prompt" id="prompt-now" aria-label="Starter prompt">
+          <div class="prompt-head">
+            <div>
+              <h2>Copy this first</h2>
+              <p>Use it in ChatGPT, Claude, or any approved AI tool.</p>
+            </div>
+            <button class="copy-btn" data-copy="starter-prompt">Copy</button>
+          </div>
+          <pre><code id="starter-prompt">Review my calendar, email, meeting notes, and internal chat.
+
+Create a workday command center brief.
+
+Identify:
+- Meetings needing preparation
+- Open action items
+- People waiting on me
+- Things I am waiting on
+- Risks and blockers
+- Follow-ups I may have missed
+
+For recurring meetings, summarize previous meeting notes, unresolved actions, decisions made, and questions I should be ready to answer.
+
+For any response needed, provide copyable draft text only.
+
+Do not send emails.
+Do not post messages.
+Do not modify calendar events.
+Do not delete, archive, or mark anything read/unread.
+If confidence is low, mark it as "Needs verification" and explain what is missing.</code></pre>
+        </aside>
+      </div>
+    </section>
+
+    <section class="white" id="hook">
+      <div class="shell">
+        <div class="grid-3">
+          <div class="card flat">
+            <span class="num">1</span>
+            <h3>The problem</h3>
+            <p>Email has one piece of context. Calendar has another. Meeting notes have the commitments. Chat has the urgency. Your brain has to merge all of it manually.</p>
+          </div>
+          <div class="card flat">
+            <span class="num">2</span>
+            <h3>The shift</h3>
+            <p>Stop asking AI only to write. Ask it to remember, compare, prioritize, and draft the next safe action for your review.</p>
+          </div>
+          <div class="card flat">
+            <span class="num">3</span>
+            <h3>The rule</h3>
+            <p>Use AI to draft. Do not use AI to decide. You still review every response, own every commitment, and send manually unless your policy allows more.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft" id="how">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Visual model</p>
+            <h2>Turn work noise into a daily signal.</h2>
+          </div>
+          <p>The assistant is not the boss. It is the memory layer between your tools and your next action.</p>
+        </div>
+
+        <div class="infographic" role="img" aria-label="Email, calendar, chat, and meeting notes feed into an AI memory layer that produces meeting prep, follow-ups, risks, and drafts.">
+          <div class="flow-column">
+            <div class="flow-pill"><span>📧</span><div><strong>Email</strong><em>Requests, decisions, approvals</em></div></div>
+            <div class="flow-pill"><span>📅</span><div><strong>Calendar</strong><em>Meetings, timing, attendees</em></div></div>
+            <div class="flow-pill"><span>💬</span><div><strong>Chat</strong><em>Mentions, blockers, urgency</em></div></div>
+            <div class="flow-pill"><span>🎥</span><div><strong>Meeting notes</strong><em>Summary, actions, owners</em></div></div>
+          </div>
+
+          <div class="brain">
+            <div class="brain-inner">
+              <div class="brain-icon">🧠</div>
+              <h3>AI Memory Layer</h3>
+              <p>Compare context, detect gaps, find open loops, and draft safe next steps.</p>
+              <div class="signal-strip"><span>read-first</span><span>human-reviewed</span><span>no auto-send</span></div>
+            </div>
+          </div>
+
+          <div class="flow-column">
+            <div class="flow-pill"><span>🎯</span><div><strong>Meeting prep</strong><em>What to know before joining</em></div></div>
+            <div class="flow-pill"><span>✍️</span><div><strong>Draft replies</strong><em>Copy, edit, send manually</em></div></div>
+            <div class="flow-pill"><span>🚦</span><div><strong>Risk radar</strong><em>What could slip today</em></div></div>
+            <div class="flow-pill"><span>✅</span><div><strong>Action audit</strong><em>What still needs closure</em></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="white" id="setup">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Setup</p>
+            <h2>How to configure it in ChatGPT or Claude.</h2>
+          </div>
+          <p>Use only tools approved by your company or personal policy. If direct app access is not available, paste the relevant context manually.</p>
+        </div>
+
+        <div class="setup-tabs">
+          <article class="card">
+            <h3>ChatGPT setup</h3>
+            <p class="mini">Minimum practical paid plan for scheduled workflows: ChatGPT Plus. Business, Pro, and Enterprise can also be relevant depending on admin controls and connector access.</p>
+            <ol class="steps" style="margin-top:14px;">
+              <li><b>1</b><span>Open ChatGPT on web or mobile.<small>Scheduled Tasks are managed from the Scheduled area when available for your plan.</small></span></li>
+              <li><b>2</b><span>Connect approved apps.<small>Examples: email, calendar, Slack, files, or other supported connectors.</small></span></li>
+              <li><b>3</b><span>Create 3 tasks only.<small>Start-of-day, midday blocker check, and end-of-day action audit.</small></span></li>
+              <li><b>4</b><span>Paste one prompt per task.<small>Keep actions read-first: summarize, prioritize, draft, recommend.</small></span></li>
+              <li><b>5</b><span>Review the first week.<small>Remove noisy sources, add customer names, refine meeting note search terms.</small></span></li>
+            </ol>
+            <p class="mini" style="margin-top:14px;">Reference: <a href="https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt" target="_blank" rel="noopener">OpenAI Scheduled Tasks docs</a></p>
+          </article>
+
+          <article class="card">
+            <h3>Claude setup</h3>
+            <p class="mini">Minimum practical paid plan for scheduled workflows: Claude Pro, if Claude Cowork and scheduled tasks are available in your region/account.</p>
+            <ol class="steps" style="margin-top:14px;">
+              <li><b>1</b><span>Install and sign in to Claude Desktop.<small>Cowork scheduled tasks are documented for paid plans.</small></span></li>
+              <li><b>2</b><span>Enable only approved connectors/tools.<small>Use company-approved apps or paste context manually.</small></span></li>
+              <li><b>3</b><span>Create recurring Cowork tasks.<small>Use the same three-check pattern: start, middle, close.</small></span></li>
+              <li><b>4</b><span>Keep the computer awake if needed.<small>Claude docs note scheduled tasks depend on Desktop being open and the computer awake.</small></span></li>
+              <li><b>5</b><span>Keep approvals strict.<small>Draft only. Do not auto-send or change records unless explicitly approved.</small></span></li>
+            </ol>
+            <p class="mini" style="margin-top:14px;">Reference: <a href="https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork" target="_blank" rel="noopener">Claude scheduled tasks docs</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft" id="schedule">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">What to run, when</p>
+            <h2>Start with three recurring checks.</h2>
+          </div>
+          <p>More tasks do not always mean more value. Start simple. Tune for signal quality.</p>
+        </div>
+
+        <table class="compare-table" aria-label="Recommended scheduled workflows">
+          <thead>
+            <tr>
+              <th>Workflow</th>
+              <th>When to run</th>
+              <th>What it should answer</th>
+              <th>Best for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Start-of-day brief</td>
+              <td>At the beginning of your workday</td>
+              <td>What meetings need prep? What did we promise last time? Who is waiting on me?</td>
+              <td>Meeting prep, customer calls, prioritization</td>
+            </tr>
+            <tr>
+              <td>Midday blocker check</td>
+              <td>Halfway through your workday</td>
+              <td>What could become a problem if ignored for the next few hours?</td>
+              <td>Urgency detection, Slack/Teams mentions, approvals</td>
+            </tr>
+            <tr>
+              <td>End-of-day action audit</td>
+              <td>30-45 minutes before logging off</td>
+              <td>What did I commit to? What follow-up should I send? What moves to tomorrow?</td>
+              <td>Open loops, missed actions, draft replies</td>
+            </tr>
+            <tr>
+              <td>Weekly status builder</td>
+              <td>End of week</td>
+              <td>What progressed, what is blocked, and what needs attention next week?</td>
+              <td>Status updates, manager updates, team reporting</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="white" id="library">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Prompt library</p>
+            <h2>Copy, adapt, and schedule.</h2>
+          </div>
+          <p>The prompts below are intentionally generic. Replace tool names, channels, customers, and timing with what your company allows.</p>
+        </div>
+
+        <div class="prompt-grid">
+          <article class="prompt-card">
+            <div class="prompt-head">
+              <div><h3>1. Start-of-day command center</h3><p>Use at the beginning of your workday.</p></div>
+              <button class="copy-btn" data-copy="p-start">Copy</button>
+            </div>
+            <pre><code id="p-start">Review my calendar, email, meeting notes, and internal chat for the current workday.
+
+Create a start-of-day command center brief.
+
+Group the output into:
+1. Must handle first
+2. Meetings needing preparation
+3. People waiting on me
+4. Things I am waiting on
+5. Risks or blockers
+6. Suggested focus windows
+
+For every important meeting today, include:
+- Meeting title and time
+- Meeting type: customer, internal, leadership, or ad-hoc
+- Relevant context from email or chat
+- Previous meeting notes found: yes/no
+- Open action items
+- Decisions made previously
+- Questions I should be ready to answer
+- Suggested talking points
+- Follow-ups I may have missed
+
+Provide copyable draft text when useful.
+Do not send, post, delete, archive, or modify anything.</code></pre>
+          </article>
+
+          <article class="prompt-card">
+            <div class="prompt-head">
+              <div><h3>2. Recurring meeting prep</h3><p>Use before customer or leadership calls.</p></div>
+              <button class="copy-btn" data-copy="p-meeting">Copy</button>
+            </div>
+            <pre><code id="p-meeting">Prepare me for my recurring meeting today.
+
+Use my calendar title, attendees, organizer, customer/project name, recent email, internal chat, and previous meeting notes.
+
+Find the most recent previous notes for the same meeting or similar attendee group.
+
+Tell me:
+- What was discussed last time
+- What decisions were made
+- What action items are still open
+- What was assigned to me
+- What may be mine but needs verification
+- What follow-up should already have happened
+- What questions I should be ready to answer
+- What I should say or ask today
+
+If notes are not found, say that clearly and use available context only.</code></pre>
+          </article>
+
+          <article class="prompt-card">
+            <div class="prompt-head">
+              <div><h3>3. Midday blocker radar</h3><p>Use halfway through the day.</p></div>
+              <button class="copy-btn" data-copy="p-midday">Copy</button>
+            </div>
+            <pre><code id="p-midday">Review my email, calendar, meeting notes, and internal chat since the start of my workday.
+
+Answer this question:
+What could become a problem if I ignore it for the next few hours?
+
+Group items into:
+1. Urgent now
+2. Needs response today
+3. Customer follow-up
+4. Internal follow-up
+5. Waiting on someone else
+6. Can wait
+7. FYI only
+
+For each important item, include:
+- Source
+- Person, channel, or meeting
+- Why it matters
+- Suggested action
+- Copyable draft reply if needed
+
+Do not send, post, or modify anything.</code></pre>
+          </article>
+
+          <article class="prompt-card">
+            <div class="prompt-head">
+              <div><h3>4. End-of-day action audit</h3><p>Use before logging off.</p></div>
+              <button class="copy-btn" data-copy="p-close">Copy</button>
+            </div>
+            <pre><code id="p-close">Review today's meetings, emails, internal chat, and meeting notes.
+
+Find what I may have forgotten to close.
+
+Group into:
+1. Act before logging off
+2. Handle tomorrow
+3. Waiting on someone else
+4. Already completed based on evidence
+5. Needs verification
+
+For each item, include:
+- Source
+- Action item
+- Owner if known
+- Due date if mentioned
+- Why it may still be open
+- Evidence checked
+- Suggested next step
+- Copyable email or chat draft
+
+Do not send, post, delete, archive, mark read/unread, or modify calendar events.</code></pre>
+          </article>
+
+          <article class="prompt-card">
+            <div class="prompt-head">
+              <div><h3>5. Waiting-on-others nudge</h3><p>Use twice a week.</p></div>
+              <button class="copy-btn" data-copy="p-waiting">Copy</button>
+            </div>
+            <pre><code id="p-waiting">Review my email and internal chat from the last 14 days.
+
+Find situations where I asked someone for information, approval, review, confirmation, action, or a decision, and there is no clear response yet.
+
+Group into:
+1. Overdue follow-up
+2. Follow-up useful today
+3. Can wait
+4. Already resolved
+5. Not enough context
+
+For each follow-up, include:
+- Person
+- Original ask
+- Date of ask
+- Why follow-up is reasonable
+- Suggested channel
+- Polite copyable nudge
+
+Keep the tone light, clear, and non-accusatory.</code></pre>
+          </article>
+
+          <article class="prompt-card">
+            <div class="prompt-head">
+              <div><h3>6. Weekly status builder</h3><p>Use at the end of the week.</p></div>
+              <button class="copy-btn" data-copy="p-weekly">Copy</button>
+            </div>
+            <pre><code id="p-weekly">Review my calendar, email, internal chat, and meeting notes for this workweek.
+
+Create a weekly status brief.
+
+Group into:
+1. Customer meetings and outcomes
+2. Internal meetings and outcomes
+3. Progress made
+4. Decisions made
+5. Open action items
+6. Risks, blockers, or escalations
+7. Waiting on others
+8. Priorities for next week
+
+Then draft a concise weekly update I can review and send.
+
+The draft should include:
+- What progressed
+- What changed
+- What is blocked
+- What I am doing next
+- Where help or decisions are needed
+
+Do not send or post anything.</code></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark-section" id="notes">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Meeting notes strategy</p>
+            <h2>The real unlock is using notes as memory.</h2>
+          </div>
+          <p>Most teams generate meeting summaries. Few teams turn them into preparation and accountability.</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card"><h3>Before a call</h3><p>Ask what happened last time, what was promised, what is still open, and what you should be ready to answer.</p></div>
+          <div class="card"><h3>After a call</h3><p>Ask what you committed to, what follow-up should be sent, and what needs a separate meeting or decision.</p></div>
+          <div class="card"><h3>Before status updates</h3><p>Use notes to reconstruct progress, decisions, blockers, and next steps without relying on memory.</p></div>
+          <div class="card"><h3>For customer trust</h3><p>Showing up with last meeting's commitments builds confidence faster than generic meeting prep.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="white" id="tradeoffs">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Advantages and disadvantages</p>
+            <h2>Use it where it creates signal. Avoid it where mistakes are expensive.</h2>
+          </div>
+          <p>This is a productivity pattern, not a license to automate judgment.</p>
+        </div>
+
+        <div class="matrix">
+          <article class="card good">
+            <h3>Advantages</h3>
+            <ul>
+              <li>Reduces context switching across tools.</li>
+              <li>Improves meeting preparation using previous notes.</li>
+              <li>Surfaces forgotten follow-ups and open loops.</li>
+              <li>Creates faster first drafts for replies and status updates.</li>
+              <li>Helps prioritize the day based on real signals.</li>
+              <li>Turns meeting notes into an accountability system.</li>
+            </ul>
+          </article>
+          <article class="card bad">
+            <h3>Disadvantages</h3>
+            <ul>
+              <li>Can miss context if connectors or search access are limited.</li>
+              <li>Can misclassify urgency or ownership.</li>
+              <li>Can draft a response that sounds correct but lacks nuance.</li>
+              <li>Can create privacy, compliance, or policy risk if configured carelessly.</li>
+              <li>Can become noisy if too many channels or folders are included.</li>
+              <li>Still requires human review and good judgment.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <article class="card">
+            <h3>When to use</h3>
+            <ul class="compact-list">
+              <li>You work across email, calendar, chat, and meeting notes.</li>
+              <li>You attend recurring customer or stakeholder meetings.</li>
+              <li>You often forget follow-ups or lose action items in threads.</li>
+              <li>You need faster meeting prep and end-of-day closure.</li>
+              <li>Your company allows the relevant tools or manual context sharing.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>When not to use</h3>
+            <ul class="compact-list">
+              <li>Your policy does not allow AI access to the data involved.</li>
+              <li>The work contains restricted, regulated, or highly sensitive information.</li>
+              <li>You plan to auto-send messages without review.</li>
+              <li>You cannot verify the assistant's output before acting.</li>
+              <li>The cost of a wrong follow-up, disclosure, or decision is high.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft" id="rules">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Operating rules</p>
+            <h2>Small guardrails make the workflow safe.</h2>
+          </div>
+          <p>The best setup is boring, explicit, and conservative.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="callout"><div class="icon">👁️</div><div><h3>Read-first</h3><p>Summarize, prioritize, recommend, and draft. Do not modify systems by default.</p></div></div>
+          <div class="callout"><div class="icon">✍️</div><div><h3>Draft-only</h3><p>Generate copyable text. Paste into your email or chat app and review manually.</p></div></div>
+          <div class="callout"><div class="icon">🔒</div><div><h3>Least access</h3><p>Connect only approved tools and limit noisy channels, folders, and data sources.</p></div></div>
+          <div class="callout"><div class="icon">🧪</div><div><h3>Test quietly</h3><p>Run for one week with no write actions. Tune the prompt before relying on it.</p></div></div>
+          <div class="callout"><div class="icon">🏷️</div><div><h3>Label uncertainty</h3><p>Use "Needs verification" whenever ownership, timing, or source evidence is weak.</p></div></div>
+          <div class="callout"><div class="icon">🧑‍⚖️</div><div><h3>Human decides</h3><p>AI can surface options. You remain responsible for the decision and outcome.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="white" id="warnings">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Responsible use and disclaimer</p>
+            <h2>Read this before using any prompt from this page.</h2>
+          </div>
+          <p>This section is intentionally direct. It protects people from over-automation and poor configuration.</p>
+        </div>
+
+        <div class="warning">
+          <h3>Statutory warning: do not confuse a productivity prompt with approved automation.</h3>
+          <p>This page is an educational, personal research playbook by Daipaayan. It is not legal, security, compliance, HR, financial, medical, or professional advice. Use only with tools, data, and actions allowed by your employer, client, contract, and applicable law.</p>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <article class="card flat"><h3>No warranty</h3><p>Prompts may produce incomplete, incorrect, outdated, or misleading output. Verify facts, owners, dates, decisions, and sensitive content before acting.</p></article>
+          <article class="card flat"><h3>No auto-send by default</h3><p>Do not configure AI to send emails, post messages, change calendars, delete content, or make commitments unless you have explicit approval and a tested control process.</p></article>
+          <article class="card flat"><h3>Your responsibility</h3><p>You are responsible for how you configure tools, what data you provide, what actions you approve, and any outcome from using these prompts.</p></article>
+          <article class="card flat"><h3>Data caution</h3><p>Do not paste or connect confidential, restricted, personal, regulated, customer, source-code, credential, or contract data unless your policy clearly permits it.</p></article>
+          <article class="card flat"><h3>Policy first</h3><p>Company rules, customer agreements, privacy obligations, retention rules, and admin controls override anything on this page.</p></article>
+          <article class="card flat"><h3>Start small</h3><p>Use read-only summaries first. Add drafting only after you trust the outputs. Add write actions only after formal approval.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-grid">
+      <div>SignalDesk by <strong>Daipaayan</strong> · AI Workday Control Tower. Personal research playbook.</div>
+      <div>
+        <a href="https://www.linkedin.com/in/daipayanl/" target="_blank" rel="noopener">LinkedIn</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt" target="_blank" rel="noopener">ChatGPT tasks</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork" target="_blank" rel="noopener">Claude tasks</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://help.openai.com/en/articles/11487775-connectors-in-chatgpt" target="_blank" rel="noopener">ChatGPT permissions</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://support.claude.com/en/articles/13364135-use-claude-cowork-safely" target="_blank" rel="noopener">Claude safety</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied prompt</div>
+
+  <script>
+    const copyButtons = document.querySelectorAll('[data-copy]');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    async function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const text = el.innerText.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied prompt');
+      } catch (err) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.left = '-9999px';
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        try { document.execCommand('copy'); showToast('Copied prompt'); }
+        catch (e) { showToast('Copy failed'); }
+        document.body.removeChild(area);
+      }
+    }
+
+    copyButtons.forEach(btn => {
+      btn.addEventListener('click', () => copyText(btn.getAttribute('data-copy')));
+    });
+  </script>
+  <!-- Default Statcounter code for Daipayan Lodh
+	https://daip85.github.io/daipayan/ -->
+	<script type="text/javascript">
+	var sc_project=13302174; 
+	var sc_invisible=1; 
+	var sc_security="7a5e687d"; 
+	</script>
+	<script type="text/javascript"
+	src="https://www.statcounter.com/counter/counter.js"
+	async></script>
+  <!-- End of Statcounter Code -->
+</body>
+</html>
